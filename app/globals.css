@@ -12,6 +12,30 @@
   --font-mono: var(--font-geist-mono);
 }
 
+/* =====================================================================
+   RELYON BRAND COLORS — THE ONE PLACE COLORS ARE DEFINED
+   ---------------------------------------------------------------------
+   Every color the admin pages use is named here, once. Components use
+   the NAME (for example bg-brand-navy), never a color code.
+
+   To change the site's theme later, change the color codes below and
+   nothing else. Every page that uses these names will update.
+
+   How it works: Tailwind reads each line below and automatically
+   creates matching classes. For example, --color-brand-navy creates
+   bg-brand-navy, text-brand-navy, border-brand-navy, and so on.
+   ===================================================================== */
+@theme {
+  --color-brand-navy: #1B365D;          /* main dark blue: sidebar, buttons, headings */
+  --color-brand-navy-light: #254776;    /* lighter navy: hover and active states */
+  --color-brand-tint: #EAF0F8;          /* very light blue: page backgrounds */
+  --color-brand-border: #E5E9F0;        /* thin lines around cards and inputs */
+  --color-brand-ink: #0F172A;           /* main text */
+  --color-brand-muted: #5B6B84;         /* secondary text and icons */
+  --color-brand-danger: #B91C1C;        /* error text */
+  --color-brand-danger-tint: #FEE2E2;   /* error message background */
+}
+
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;
