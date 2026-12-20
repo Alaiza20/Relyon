@@ -6,13 +6,17 @@ import { prisma } from "../lib/prisma";
 // _Inner versions — used directly here since a terminal script has
 // no browser session for requireAdmin() to check. The real website
 // never uses these directly, only the secure wrapped versions.
+// Inner functions (no login check) now live in lib/services
 import {
   _createProductInner,
   _updateProductInner,
   _archiveProductInner,
   _recoverProductInner,
+} from "../lib/services/products";
+// Secure wrappers (with login check) stay in the "use server" file
+import {
   createProduct, // the SECURE wrapper — used once below, deliberately
-} from "../app/admin/products/actions";
+} from "../app/admin/(protected)/products/actions";
 
 import {
   getProducts,

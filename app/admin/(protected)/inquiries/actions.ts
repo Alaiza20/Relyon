@@ -1,5 +1,8 @@
 // "use server" tells Next.js these functions run only on the
-// server, never in the visitor's browser
+// server, never in the visitor's browser. IMPORTANT: every function
+// exported from this file becomes a public endpoint that anyone can
+// call. createInquiry is public ON PURPOSE (the visitor enquiry form);
+// every other function here MUST check the admin login first.
 "use server";
 
 // prisma — the shared database connection
@@ -8,11 +11,12 @@ import { prisma } from "@/lib/prisma";
 // requireAdmin — checks that a real, logged-in admin session exists
 import { requireAdmin } from "@/lib/auth/requireAdmin";
 
+// The admin-only logic lives in a plain (non-"use server") file, so
+// it is never exposed to the browser on its own.
+import { _updateInquiryStatusInner } from "@/lib/services/inquiries";
+
 // Validation rules for inquiry input
-import {
-  createInquirySchema,
-  updateInquiryStatusSchema,
-} from "@/lib/validations/inquiry";
+import { createInquirySchema } from "@/lib/validations/inquiry";
 
 // Turns database dates into text, so the returned data matches
 // the shared types (see lib/serialize.ts)
@@ -20,7 +24,6 @@ import { serializeDates } from "@/lib/serialize";
 import type { ActionResult } from "@/lib/types/product";
 // Shared types — the contract with the frontend
 import type {
-  
   CreateInquiryInput,
   UpdateInquiryStatusInput,
   Inquiry,
@@ -73,34 +76,6 @@ export async function createInquiry(
 // Only the admin should be able to move an inquiry between
 // New / Contacted / Closed.
 // =========================================================
-
-export async function _updateInquiryStatusInner(
-  id: string,
-  input: UpdateInquiryStatusInput
-): Promise<ActionResult<Inquiry>> {
-  const validation = updateInquiryStatusSchema.safeParse(input);
-  if (!validation.success) {
-    return {
-      success: false,
-      error: validation.error.issues[0]?.message ?? "Invalid input.",
-    };
-  }
-
-  const existing = await prisma.inquiries.findUnique({ where: { id } });
-  if (!existing) {
-    return { success: false, error: "Inquiry not found." };
-  }
-
-  const inquiry = await prisma.inquiries.update({
-    where: { id },
-    data: {
-      status: validation.data.status,
-      updated_at: new Date(),
-    },
-  });
-
-  return { success: true, data: serializeDates(inquiry) as Inquiry };
-}
 
 export async function updateInquiryStatus(
   id: string,

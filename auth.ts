@@ -25,15 +25,14 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
       // This function runs every time someone tries to log in.
       // It decides: is this a real admin, or not?
-      
-authorize: async (credentials) => {
-  const email = String(credentials?.email ?? "");
-  const password = String(credentials?.password ?? "");
+      authorize: async (credentials) => {
+        const email = String(credentials?.email ?? "");
+        const password = String(credentials?.password ?? "");
+
         // Look up the admin in the database by the email they typed
-       
-const admin = await prisma.admins.findUnique({
-  where: { email },
-});
+        const admin = await prisma.admins.findUnique({
+          where: { email },
+        });
 
         // If no admin exists with that email, reject the login attempt
         if (!admin) {
@@ -43,12 +42,11 @@ const admin = await prisma.admins.findUnique({
         // Compare the password they typed against the securely hashed
         // password stored in the database — this never exposes or
         // reconstructs the real password, it only checks if they match
-       
-
         const passwordMatches = await bcrypt.compare(
-  password,
-  admin.password_hash
-);
+          password,
+          admin.password_hash
+        );
+
         // If the password doesn't match, reject the login attempt
         if (!passwordMatches) {
           return null;
@@ -76,7 +74,7 @@ const admin = await prisma.admins.findUnique({
   // table — simpler, since we only ever have one admin account
   session: {
     strategy: "jwt",
-      maxAge: 60 * 60 * 24 * 60, // 60 days
+    maxAge: 60 * 60 * 24 * 60, // 60 days
   },
 
   // Without this block, NextAuth only automatically carries a few
@@ -85,15 +83,35 @@ const admin = await prisma.admins.findUnique({
   // "role" get silently dropped unless we explicitly tell it to keep
   // them, using these two functions.
   callbacks: {
-    // Runs right after a successful login (and again on every
-    // session check afterward). "user" is only present on the very
-    // first run, right after authorize() returns — this is our one
-    // chance to copy its fields onto the longer-lived "token".
-    jwt({ token, user }) {
+    // Runs right after a successful login, and again on every
+    // request afterward. "user" is only present on the very first
+    // run, right after authorize() returns.
+    async jwt({ token, user }) {
+      // Fresh login: store who logged in and WHEN.
       if (user) {
         token.id = user.id;
         token.role = user.role;
+        token.loginAt = Date.now();
+        return token;
       }
+
+            // Every later request: check the admin row again.
+      // "as" tells TypeScript what type these token fields hold.
+      const adminId = token.id as string | undefined;
+      const loginAt = token.loginAt as number | undefined;
+      if (!adminId || !loginAt) return null;
+
+      const admin = await prisma.admins.findUnique({
+        where: { id: adminId },
+        select: { updated_at: true },
+      });
+
+      // Account deleted, or email/password changed after this login:
+      // returning null makes NextAuth throw this login cookie away.
+      if (!admin || admin.updated_at.getTime() > loginAt) {
+        return null;
+      }
+
       return token;
     },
 

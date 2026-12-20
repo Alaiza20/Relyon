@@ -16,9 +16,13 @@ import { prisma } from "../lib/prisma";
 import { getCloudinary } from "../lib/cloudinary";
 import { processImage } from "../lib/images/processImage";
 import { MAX_IMAGES_PER_PRODUCT } from "../lib/constants/images";
+// Inner functions (no login check) now live in lib/services
 import {
   _uploadProductImageInner,
   _deleteProductImageInner,
+} from "../lib/services/product-images";
+// Secure wrappers (with login check) stay in the "use server" file
+import {
   uploadProductImage, // secure wrapper, tested once, deliberately
   deleteProductImage, // secure wrapper, tested once, deliberately
 } from "../app/admin/(protected)/products/image-actions";

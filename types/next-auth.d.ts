@@ -29,5 +29,6 @@ declare module "next-auth/jwt" {
   interface JWT {
     id?: string;
     role?: string;
+    loginAt?: number; // when this login happened (milliseconds)
   }
 }

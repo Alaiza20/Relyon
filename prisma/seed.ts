@@ -7,14 +7,20 @@ import "dotenv/config";
 import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
-
-// This is the actual admin account being created.
-// CHANGE these two values to your own email and a password you choose
-// before running this script.
-const ADMIN_EMAIL = "alaizatech@gmail.com";
-const ADMIN_PASSWORD = "03006147551alaiza";
-
 async function main() {
+  // Read the first admin's login from .env, so no real credentials
+  // are ever written in the code (this file is public on GitHub).
+  const ADMIN_EMAIL = process.env.SEED_ADMIN_EMAIL;
+  const ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD;
+
+  // Stop safely if they are missing, instead of creating a broken admin.
+  if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
+    console.error(
+      "ERROR: Set SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD in .env first. Stopping, no changes made."
+    );
+    return;
+  }
+
   // Turn the plain-text password into a secure hash.
   // "12" is the hashing strength — higher is more secure but slower;
   // 12 is a common, safe default.

@@ -3,11 +3,15 @@ import "dotenv/config";
 
 import { prisma } from "../lib/prisma";
 
+// Inner functions (no login check) now live in lib/services
+import {
+  _updateInquiryStatusInner,
+} from "../lib/services/inquiries";
+// Secure wrappers (with login check) stay in the "use server" file
 import {
   createInquiry,
-  _updateInquiryStatusInner,
   updateInquiryStatus, // secure wrapper — used once, deliberately, in test 17
-} from "../app/admin/inquiries/actions";
+} from "../app/admin/(protected)/inquiries/actions";
 
 import { getInquiries, getInquiryById } from "../lib/data/inquiries";
 import { normalizeForWhatsApp, buildWhatsAppLink } from "../lib/generators/phone";

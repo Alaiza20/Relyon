@@ -4,12 +4,16 @@ import "dotenv/config";
 import { prisma } from "../lib/prisma";
 import bcrypt from "bcryptjs";
 
+// Inner functions (no login check) now live in lib/services
 import {
   _updateBusinessSettingsInner,
   _changePasswordInner,
+} from "../lib/services/settings";
+// Secure wrappers (with login check) stay in the "use server" file
+import {
   updateBusinessSettings, // secure wrapper — tested once, deliberately
   changePassword, // secure wrapper — tested once, deliberately
-} from "../app/admin/settings/actions";
+} from "../app/admin/(protected)/settings/actions";
 
 import { getBusinessSettings } from "../lib/data/settings";
 

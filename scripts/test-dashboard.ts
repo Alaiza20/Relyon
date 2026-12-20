@@ -3,14 +3,18 @@ import "dotenv/config";
 
 import { prisma } from "../lib/prisma";
 
+// Inner functions (no login check) now live in lib/services
 import {
   _getDashboardStatsInner,
   _getRecentInquiriesInner,
   _getDeletedProductsHistoryInner,
+} from "../lib/services/dashboard";
+// Secure wrappers (with login check) stay in the "use server" file
+import {
   getDashboardStats, // secure wrapper — tested once, deliberately
   getRecentInquiries, // secure wrapper — tested once, deliberately
   getDeletedProductsHistory, // secure wrapper — tested once, deliberately
-} from "../app/admin/dashboard/actions";
+} from "../app/admin/(protected)/dashboard/actions";
 
 function logResult(label: string, pass: boolean, detail?: unknown) {
   console.log(`${pass ? "PASS" : "FAIL"} — ${label}`, detail ?? "");
