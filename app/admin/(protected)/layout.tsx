@@ -46,6 +46,11 @@ import { getBusinessSettings } from "@/lib/data/settings";
 // AdminLayout: the actual layout component. Next.js calls this
 // automatically for every admin page. `children` is whatever page
 // the admin is currently viewing (e.g. the Dashboard page's content).
+// Admin pages show live data and depend on who is logged in, so they
+// must be rendered fresh on every request, never pre-built as static
+// HTML during "npm run build".
+export const dynamic = "force-dynamic";
+
 export default async function AdminLayout({
   children,
 }: {
@@ -59,8 +64,8 @@ export default async function AdminLayout({
     // rest of the screen on the right.
     <div className="flex min-h-screen bg-gray-50">
       <Sidebar
-        businessName={settings.business_name ?? "Relyon"}
-        logoUrl={settings.logo_url ?? null}
+        businessName={settings?.business_name ?? "Relyon"}
+        logoUrl={settings?.logo_url ?? null}
       />
       <main className="flex-1 min-w-0">{children}</main>
     </div>
